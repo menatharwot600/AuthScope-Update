@@ -15,7 +15,7 @@ import { logger } from "./lib/logger";
 const app: Express = express();
 const localDemoAuthEnabled = isLocalDemoAuthEnabled();
 
-const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "https://authscope-frontend.vercel.app")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);

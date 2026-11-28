@@ -106,7 +106,10 @@ async function buildAll() {
       "puppeteer-core",
       "electron",
     ],
-    sourcemap: "linked",
+    // The Vercel runtime only needs the bundled JavaScript. Linked source maps
+    // point back to TypeScript files and make Vercel's function builder try to
+    // emit those source files a second time.
+    sourcemap: false,
     plugins: [
       // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it
       esbuildPluginPino({ transports: ["pino-pretty"] })

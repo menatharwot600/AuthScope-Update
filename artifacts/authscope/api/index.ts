@@ -1,3 +1,5 @@
+// The API bundle is generated before Vercel compiles this function.
+// @ts-expect-error bundled JavaScript entrypoint
 import app from "../../api-server/dist/app.mjs";
 
 // This handler keeps the frontend Vercel project self-contained: the same

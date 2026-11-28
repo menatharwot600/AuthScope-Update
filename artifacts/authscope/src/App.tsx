@@ -118,8 +118,18 @@ function ClerkAuthBridge({ children }: { children: ReactNode }) {
     lastUserId.current = nextId;
   }, [user?.id, client]);
   useEffect(() => {
-    if (!isLoaded || !isSignedIn) {
+    if (!isLoaded) {
       setTokenReady(false);
+      setAuthTokenGetter(null);
+      delete (globalThis as { __authscopeGetToken?: unknown }).__authscopeGetToken;
+      return;
+    }
+
+    // Signed-out users still need the public routes mounted so Clerk's
+    // sign-in/sign-up pages can render. Protected queries remain disabled by
+    // the route guards and API client until a session token is available.
+    if (!isSignedIn) {
+      setTokenReady(true);
       setAuthTokenGetter(null);
       delete (globalThis as { __authscopeGetToken?: unknown }).__authscopeGetToken;
       return;

@@ -186,7 +186,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 // In a split deployment the browser and API live on different origins. Keep
 // local development on relative /api requests, while allowing the deployed
 // frontend to target the dedicated API origin through VITE_API_BASE_URL.
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || 'https://auth-scope-update-7sok.vercel.app');
 if (apiBaseUrl) setBaseUrl(apiBaseUrl);
 const localDemoMode = import.meta.env.DEV && import.meta.env.VITE_AUTH_SCOPE_LOCAL_DEMO === 'true';
 const clerkPubKey = localDemoMode ? undefined : publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);

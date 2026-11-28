@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler, type Express } from "express";
 import pinoHttp from "pino-http";
+import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import { isLocalDemoAuthEnabled } from "@workspace/db/local-demo";
@@ -13,6 +14,30 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 const localDemoAuthEnabled = isLocalDemoAuthEnabled();
+
+const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+// The API is deployed separately from the Vite frontend. CORS is opt-in via
+// an explicit allow-list; localhost remains available for local development.
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) ||
+          (process.env.NODE_ENV !== "production" &&
+            (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")))) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Origin is not allowed by CORS."));
+    },
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Authorization", "Content-Type", "Accept"],
+    credentials: false,
+  }),
+);
 
 if (
   !localDemoAuthEnabled &&

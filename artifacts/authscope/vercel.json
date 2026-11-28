@@ -1,10 +1,5 @@
 {
-  "buildCommand": "pnpm --filter @workspace/api-server run build && pnpm run build",
+  "buildCommand": "pnpm run build",
   "installCommand": "pnpm install --frozen-lockfile",
-  "outputDirectory": "dist/public",
-  "functions": {
-    "api/index.ts": {
-      "maxDuration": 60
-    }
-  }
+  "outputDirectory": "dist/public"
 }

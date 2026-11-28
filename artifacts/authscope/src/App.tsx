@@ -21,7 +21,7 @@ import {
   useGetTestRun, useGetTestRunReport, useHealthCheck, useListAuditEvents, useListDemoResources,
   useListFindings, useListTestRuns, useRunPolicyComparison, useRunSecurityTests,
   useUpdateDemoResource, useUpdateFindingStatus, useUpdateLabMode,
-   setDemoActor as setApiDemoActor, setAuthTokenGetter,
+   setBaseUrl, setDemoActor as setApiDemoActor, setAuthTokenGetter,
 } from '@workspace/api-client-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useRoute } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -173,6 +173,11 @@ function LocalDemoAuthProvider({ children }: { children: ReactNode }) {
   return <AppAuthContext.Provider value={value}>{children}</AppAuthContext.Provider>;
 }
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+// In a split deployment the browser and API live on different origins. Keep
+// local development on relative /api requests, while allowing the deployed
+// frontend to target the dedicated API origin through VITE_API_BASE_URL.
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+if (apiBaseUrl) setBaseUrl(apiBaseUrl);
 const localDemoMode = import.meta.env.DEV && import.meta.env.VITE_AUTH_SCOPE_LOCAL_DEMO === 'true';
 const clerkPubKey = localDemoMode ? undefined : publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;

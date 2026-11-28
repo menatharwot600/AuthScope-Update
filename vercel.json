@@ -1,0 +1,10 @@
+{
+  "buildCommand": "pnpm --filter @workspace/authscope run build",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "outputDirectory": "artifacts/authscope/dist/public",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 60
+    }
+  }
+}

@@ -13,6 +13,8 @@ if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 50) {
 }
 
 const sslCaFile = process.env.DATABASE_SSL_CA_FILE;
+const configuredDatabaseUrl = new URL(resolveDatabaseUrl());
+const sslMode = configuredDatabaseUrl.searchParams.get("sslmode")?.toLowerCase();
 const ssl = sslCaFile
   ? {
       ca: readFileSync(
@@ -21,8 +23,10 @@ const ssl = sslCaFile
       ),
       rejectUnauthorized: true,
     }
-  : undefined;
-const databaseUrl = new URL(resolveDatabaseUrl());
+  : sslMode === "require"
+    ? { rejectUnauthorized: false }
+    : undefined;
+const databaseUrl = configuredDatabaseUrl;
 if (ssl) {
   // pg-connection-string lets sslmode in the URL override the explicit CA
   // object. Remove only the URL SSL switches after validation so the CA and

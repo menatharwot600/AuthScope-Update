@@ -15,6 +15,7 @@ if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 50) {
 const sslCaFile = process.env.DATABASE_SSL_CA_FILE;
 const configuredDatabaseUrl = new URL(resolveDatabaseUrl());
 const sslMode = configuredDatabaseUrl.searchParams.get("sslmode")?.toLowerCase();
+const isSupabasePooler = configuredDatabaseUrl.hostname.endsWith(".pooler.supabase.com");
 const ssl = sslCaFile
   ? {
       ca: readFileSync(
@@ -23,7 +24,7 @@ const ssl = sslCaFile
       ),
       rejectUnauthorized: true,
     }
-  : sslMode === "require"
+  : sslMode === "require" || isSupabasePooler
     ? { rejectUnauthorized: false }
     : undefined;
 const databaseUrl = configuredDatabaseUrl;
